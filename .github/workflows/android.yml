@@ -1,0 +1,29 @@
+name: Build Android
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [Android32, Android64]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          unzip -o Vietnamese-Translation-v3.zip
+          cp -r Vietnamese-Translation/src Vietnamese-Translation/resources .
+          cp Vietnamese-Translation/mod.json Vietnamese-Translation/CMakeLists.txt .
+      - uses: geode-sdk/build-geode-mod@main
+        with:
+          combine: true
+          target: ${{ matrix.target }}
+  package:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: geode-sdk/build-geode-mod/combine@main
+        id: combine
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Android-Mod
+          path: ${{ steps.combine.outputs.build-output }}
