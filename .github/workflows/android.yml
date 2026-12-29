@@ -1,15 +1,19 @@
-name: Build Android
+name: Build Mod
 on: [push, workflow_dispatch]
 jobs:
   build:
     strategy:
       fail-fast: false
       matrix:
-        target: [Android32, Android64]
-    runs-on: ubuntu-latest
+        include:
+          - { os: ubuntu-latest, target: Android32 }
+          - { os: ubuntu-latest, target: Android64 }
+          - { os: windows-latest, target: '' }
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
-      - run: |
+      - shell: bash
+        run: |
           unzip -o "$(ls *.zip | sort -V | tail -n1)"
           cp -r Vietnamese-Translation/src Vietnamese-Translation/resources .
           cp Vietnamese-Translation/mod.json Vietnamese-Translation/CMakeLists.txt .
@@ -19,11 +23,12 @@ jobs:
           target: ${{ matrix.target }}
   package:
     needs: build
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     steps:
       - uses: geode-sdk/build-geode-mod/combine@main
         id: combine
       - uses: actions/upload-artifact@v4
         with:
-          name: Android-Mod
+          name: Mod
           path: ${{ steps.combine.outputs.build-output }}
