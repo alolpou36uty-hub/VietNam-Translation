@@ -10,7 +10,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: |
-          unzip -o *"(1).zip"
+          unzip -o "$(ls *.zip | sort -V | tail -n1)"
           cp -r Vietnamese-Translation/src Vietnamese-Translation/resources .
           cp Vietnamese-Translation/mod.json Vietnamese-Translation/CMakeLists.txt .
       - uses: geode-sdk/build-geode-mod@main
